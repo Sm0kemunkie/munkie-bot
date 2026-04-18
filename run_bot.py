@@ -17,8 +17,25 @@ import datetime
 from datetime import timedelta
 
 
-TOKEN = os.getenv("DISCORD_TOKEN")
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+# This finds the directory where run_bot.py lives
+BASE_DIR = Path(__file__).resolve().parent
+
+# If your .env is in the same folder as run_bot.py:
+load_dotenv(BASE_DIR / ".env")
+
+# OR, if your .env is one level UP (in the chatbot/ folder):
+# load_dotenv(BASE_DIR.parent / ".env")
+
+DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 api_key = os.getenv("OPENAI_API_KEY")
+
+print(f"DEBUG: Checking path: {BASE_DIR}")
+print(f"DEBUG: Discord Token found: {DISCORD_TOKEN is not None}")
+print(f"DEBUG: OpenAI Key found: {api_key is not None}")
 
 
 
@@ -776,7 +793,7 @@ from discord.ext import commands
 # Make sure your environment variable OPENAI_API_KEY is the 'sk-...' one
 client = AsyncOpenAI(api_key=api_key)
 
-from asgiref.sync import sync_to_async
+
 
 @sync_to_async
 def get_user_history(user_id, limit=10):
@@ -4348,4 +4365,4 @@ async def betting_error(ctx, error):
 
 
 
-bot.run(TOKEN)
+bot.run(DISCORD_TOKEN)
