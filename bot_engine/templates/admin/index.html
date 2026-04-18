@@ -1,0 +1,252 @@
+{% extends "admin/index.html" %}
+{% load jungle_stats %}
+
+{% block content %}
+{% get_jungle_stats as stats %}
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div id="speakeasy-dashboard" class="flex flex-col lg:flex-row gap-8 w-full min-h-screen bg-[#0f111a] p-4 lg:p-8 text-slate-200">
+    
+    <div class="flex-1 space-y-8 p-6 bg-[#0a0c14] min-h-screen font-sans text-slate-300">
+    <header class="flex justify-between items-end border-b border-slate-800 pb-6">
+        <div>
+            <h1 class="text-5xl font-black tracking-tighter text-white italic">
+                <span class="text-yellow-500 not-italic">🍹</span> THE SPEAKEASY
+            </h1>
+            <p class="text-slate-500 font-mono text-xs uppercase tracking-[0.3em] mt-2">Management Console v2.0</p>
+        </div>
+        <div class="hidden md:block text-right">
+            <span class="block text-[10px] text-slate-500 uppercase tracking-widest">Server Status</span>
+            <span class="text-green-500 font-mono text-sm">● OPERATIONAL</span>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="group bg-slate-900/50 backdrop-blur-xl p-6 rounded-3xl border border-slate-800 shadow-2xl hover:border-yellow-500/50 transition-all">
+            <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 group-hover:text-yellow-500">Total Economy</h3>
+            <div class="text-5xl font-black text-white mb-6">🍌 {{ stats.total_bucks|short_number }}</div>
+            
+            <div class="space-y-3">
+                <h4 class="text-[10px] font-bold text-slate-600 uppercase">Recent Activity</h4>
+                {% for tx in stats.last_transactions %}
+                <div class="flex justify-between items-center text-xs bg-slate-950/50 p-2 rounded-lg border border-slate-800/50">
+                    <span class="text-slate-400 font-mono">{{ tx.timestamp|date:"H:i" }}</span>
+                    <span class="font-bold text-slate-200">{{ tx.sender|truncatechars:8 }} ➔ {{ tx.receiver|truncatechars:8 }}</span>
+                    <span class="text-yellow-500 font-black">🍌 {{ tx.amount|short_number }}</span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-600 italic text-center">No recent movement...</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] p-6 rounded-3xl border-2 border-yellow-900/50 shadow-[0_0_40px_rgba(123,63,0,0.2)]">
+            <div class="relative z-10">
+                <h3 class="text-[10px] font-bold text-yellow-600 uppercase tracking-widest mb-2">Community Pot</h3>
+                <div class="text-5xl font-black text-white mb-2 drop-shadow-md">
+                    🍌 {{ stats.community_pot|format_bucks }}
+                </div>
+                
+                <div class="flex justify-between text-[10px] font-mono mb-2 text-slate-500">
+                    <span>PROGRESS</span>
+                    <span>{{ stats.pot_percentage }}%</span>
+                </div>
+                
+                <div class="h-4 w-full bg-slate-950 rounded-full border border-slate-800 p-0.5 mb-4">
+                    <div class="h-full rounded-full transition-all duration-1000 
+                                shadow-[0_0_15px_#eab308] 
+                                w-[{{ stats.pot_percentage }}%] 
+                                bg-[linear-gradient(90deg,#7B3F00,#eab308)]">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
+                    <span class="animate-pulse">🔥</span>
+                    <span class="text-xs font-bold text-yellow-500 uppercase">Heat: {{ stats.server_heat }}x Risk</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="group bg-slate-900/50 backdrop-blur-xl p-6 rounded-3xl border border-slate-800 shadow-2xl hover:border-rose-500/50 transition-all">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest group-hover:text-rose-500 text-rose-500">Locked Up</h3>
+                <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-500 text-[10px] font-bold">{{ stats.jailed_count }} ACTIVE</span>
+            </div>
+            
+            <div class="space-y-4">
+                <h4 class="text-[10px] font-bold text-slate-600 uppercase">Top Inmates</h4>
+                {% for inmate in stats.top_jailed %}
+                <div class="flex items-center justify-between p-3 bg-rose-950/20 border border-rose-900/20 rounded-xl">
+                    <div class="flex flex-col">
+                        <span class="text-sm font-bold text-rose-100">{{ inmate.username }}</span>
+                        <span class="text-[10px] text-rose-500/70 uppercase">Inmate #{{ inmate.id }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono text-slate-500">{{ inmate.jail_release_time|time:"H:i" }}</span>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 border-2 border-dashed border-slate-800 rounded-2xl">
+                    <span class="text-xs text-slate-600">👮 Cells are empty... for now.</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <div class="bg-slate-900/40 rounded-3xl border border-slate-800 shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 bg-slate-800/30">
+                <h2 class="text-xl font-black text-white flex items-center gap-3">
+                    <span class="p-2 bg-blue-500/10 rounded-lg text-blue-500 text-sm">⚔️</span>
+                    Weekly Rumble
+                </h2>
+            </div>
+            <div class="p-4">
+                {% for user in stats.top_heists %}
+                <div class="flex items-center justify-between p-4 hover:bg-slate-800/40 rounded-2xl transition-all group">
+                    <div class="flex items-center gap-4">
+                        <span class="text-slate-600 font-mono text-xs">{{ forloop.counter }}</span>
+                        <span class="font-bold text-slate-200 group-hover:text-blue-400 transition-colors">{{ user.display_name|default:user.discord_id }}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="block text-xl font-black text-blue-500">{{ user.weekly_heists }}</span>
+                        <span class="text-[10px] text-slate-600 uppercase font-bold">Successful Heists</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-slate-900/40 rounded-3xl border border-slate-800 shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 bg-slate-800/30">
+                <h2 class="text-xl font-black text-white flex items-center gap-3">
+                    <span class="p-2 bg-yellow-500/10 rounded-lg text-yellow-500 text-sm">👑</span>
+                    High Rollers
+                </h2>
+            </div>
+            <div class="p-6 space-y-4">
+                {% for user in stats.wealthiest_munkies %}
+                <div class="flex justify-between items-center p-4 bg-slate-950/50 rounded-2xl border border-slate-800/50 hover:scale-[1.02] transition-transform">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center font-black text-slate-400">
+                            {{ forloop.counter }}
+                        </div>
+                        <span class="font-bold text-white">{{ user.display_name|default:user.discord_id }}</span>
+                    </div>
+                    <div class="text-yellow-500 font-black text-xl bg-yellow-500/5 px-4 py-1 rounded-full border border-yellow-500/10">
+                        🍌 {{ user.munkiebucks|short_number }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="w-full lg:w-80 space-y-6">
+    <div class="bg-[#161925] rounded-2xl border border-indigo-500/30 p-6 shadow-[0_0_20px_rgba(99,102,241,0.1)] relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-20 h-20 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all"></div>
+        
+        <div class="relative z-10">
+            <h4 class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] mb-1">Access Granted</h4>
+            <div class="text-2xl font-black text-white tracking-tight">
+                Welcome, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">{{ user.get_short_name|default:user.username }}</span>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Level 1 Admin Clearance</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-[#161925] rounded-2xl border border-slate-800 p-4 shadow-2xl">
+        <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mt-2 mb-6 text-center">Data Inventory</h4>
+        
+        <div id="django-admin-models" class="text-sm">
+            {{ block.super }}
+        </div>
+    </div>
+    
+    <div id="content-related" class="!w-full bg-[#1a1d2b] !m-0 rounded-2xl border border-slate-800 p-4 shadow-2xl">
+        </div>
+</div>
+</div>
+
+<style>
+    /* RESET DJANGO DEFAULTS FOR DARK THEME */
+    body { background-color: #0f111a !important; color: #cbd5e1 !important; }
+    #header, .breadcrumbs { display: none !important; } /* Hide the old header for the modern look */
+    
+    #content { background: transparent !important; padding: 0 !important; width: 100% !important; }
+    #container { background: transparent !important; border: none !important; }
+    
+    /* Sleek Sidebar Models */
+    .module { background: transparent !important; border: none !important; margin-bottom: 20px !important; }
+    .module table { width: 100% !important; background: transparent !important; }
+    .module th, .module td { 
+        padding: 8px 4px !important; 
+        border-bottom: 1px solid #1e293b !important; 
+        color: #94a3b8 !important;
+        font-size: 12px !important;
+    }
+    .module a { color: #6366f1 !important; font-weight: bold; }
+    .module caption { background: transparent !important; text-align: left !important; color: #f1f5f9 !important; font-weight: 800 !important; }
+
+    /* Hide the "Recent Actions" header if it looks too bulky */
+    #content-related h2 { color: #475569 !important; font-size: 11px !important; text-transform: uppercase; }
+    /* Make the Django Admin list look like a sleek vertical menu */
+    #django-admin-models .module {
+        margin-bottom: 30px !important;
+    }
+
+    #django-admin-models table {
+        border-collapse: separate !important;
+        border-spacing: 0 8px !important;
+    }
+
+    #django-admin-models tr {
+        background: #1e2235 !important;
+        border-radius: 8px !important;
+        transition: transform 0.2s ease;
+    }
+
+    #django-admin-models tr:hover {
+        transform: translateX(5px);
+        background: #252a41 !important;
+    }
+
+    #django-admin-models td {
+        padding: 12px !important;
+        border: none !important;
+    }
+
+    #django-admin-models a {
+        color: #94a3b8 !important;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-decoration: none !important;
+    }
+    /* Sidebar Name Gradient & Badge */
+    .bg-clip-text {
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    /* Enhancing the Sidebar Model List to look more like a menu */
+    #django-admin-models .module caption {
+        font-size: 10px !important;
+        letter-spacing: 2px !important;
+        padding-left: 10px !important;
+        border-left: 2px solid #6366f1 !important;
+        margin-bottom: 15px !important;
+    }
+
+    #django-admin-models .app-bot_engine tr:hover {
+        border-left: 3px solid #6366f1 !important;
+        padding-left: 8px !important;
+    }
+</style>
+{% endblock %}

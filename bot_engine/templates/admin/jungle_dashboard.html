@@ -1,0 +1,54 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="p-6 bg-gray-100 min-h-screen">
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">🍸The Speakeasy</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-yellow-400">
+            <p class="text-sm text-gray-500 uppercase font-bold">Total MunkieBucks</p>
+            <p class="text-3xl font-black">🍌 {{ total_bucks|floatformat:0 }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">Community Pot</p>
+            <p class="text-3xl font-black">🏦 {{ community_pot|floatformat:0 }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">Munkies Behind Bars</p>
+            <p class="text-3xl font-black">🔒 {{ jailed_count }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+            <h2 class="text-xl font-bold mb-4 flex items-center">🥷 Top Heists of the Week</h2>
+            <table class="w-full text-left">
+                <tr class="text-gray-400 text-xs uppercase border-b">
+                    <th class="pb-2">Munkie</th>
+                    <th class="pb-2">Successful Heists</th>
+                </tr>
+                {% for user in top_heists %}
+                <tr class="border-b last:border-0">
+                    <td class="py-3 font-medium">{{ user.display_name|default:user.discord_id }}</td>
+                    <td class="py-3 text-blue-600 font-bold">{{ user.weekly_heists }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+            <h2 class="text-xl font-bold mb-4">👑 Wealthiest Members</h2>
+            {% for user in wealthiest_munkies %}
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-gray-700">{{ user.display_name }}</span>
+                <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-bold">
+                    🍌 {{ user.munkiebucks }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
